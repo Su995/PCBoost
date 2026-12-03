@@ -1,5 +1,7 @@
 # PCBoost
 
+> **官网**：[su995.github.io/PCBoost](https://su995.github.io/PCBoost/)
+
 本机自用的 Windows 性能监控与优化工具，界面参考鲁大师那类软件，但去掉了所有商业套路：
 没有会员、没有广告、没有"一键加速 300%"这种假指标。
 
