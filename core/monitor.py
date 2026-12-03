@@ -8,6 +8,7 @@
   · 主板 / 机箱风扇 LHM 每 5 tick              —— 约 5 ms
   · 硬盘 SMART      LHM 每 30 tick（30 秒）    —— 约 144 ms
   · 窗口隐藏到托盘  整体降到 3 秒一次，且不扫描进程、不读传感器
+  · 温度浮窗模式  主界面隐藏但仍每秒刷新温度和负载（不扫描进程）
 
 为什么 CPU 要 5 秒才读一次：装了 PawnIO 驱动后，LibreHardwareMonitor
 的 CPU 有 87 个传感器（每核心温度、每线程负载、每核频率），
@@ -49,6 +50,7 @@ class Sampler(QThread):
         self._reopen = False
         self._active = True
         self._need_sensors = True
+        self._float = False          # 温度浮窗显示中：主窗口虽隐藏，仍按前台频率采样
         self._tick = 0
         self.hub = SensorHub()
         self.nvml = NvmlGpu()
@@ -70,6 +72,13 @@ class Sampler(QThread):
     def set_active(self, on):
         """窗口可见性变化：隐藏时降频，减少后台占用"""
         self._active = bool(on)
+
+    def set_float_mode(self, on):
+        """温度浮窗模式：主界面隐藏时仍每秒刷新温度，但继续跳过进程扫描"""
+        on = bool(on)
+        if on and not self._float:
+            self._tick = 0
+        self._float = on
 
     def set_need_sensors(self, on):
         """当前页面是否要显示温度/硬盘这类传感器数据
@@ -108,7 +117,7 @@ class Sampler(QThread):
             except Exception:
                 pass
             self._tick += 1
-            wait = (VISIBLE_MS if self._active else HIDDEN_MS) / 1000.0
+            wait = (VISIBLE_MS if (self._active or self._float) else HIDDEN_MS) / 1000.0
             left = wait - (time.time() - t0)
             while left > 0 and self._alive:
                 step = min(0.1, left)
@@ -123,7 +132,7 @@ class Sampler(QThread):
         very_slow = (self._tick % STORAGE_EVERY == 0)     # 硬盘 SMART
 
         # 页面不需要温度时，LHM 整个跳过，只留 psutil + NVML
-        need = self._need_sensors
+        need = self._need_sensors or self._float
         slow = slow and need
         very_slow = very_slow and need
 

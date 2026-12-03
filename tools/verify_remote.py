@@ -30,10 +30,18 @@ def get(path):
 st, repo = get(f"/repos/{OWNER}/{REPO}")
 print(f"仓库: {repo.get('html_url')}  private={repo.get('private')}  "
       f"默认分支={repo.get('default_branch')}")
+print(f"仓库主页链接: {repo.get('homepage') or '未设置'}")
+
+st, commits = get(f"/repos/{OWNER}/{REPO}/commits?per_page=3")
+for c in commits:
+    print(f"  提交 {c['sha'][:7]}  {c['commit']['message'].splitlines()[0]}")
 
 st, tree = get(f"/repos/{OWNER}/{REPO}/git/trees/main?recursive=1")
 blobs = [x for x in tree["tree"] if x["type"] == "blob"]
 print(f"远端文件数: {len(blobs)}")
+junk = [x["path"] for x in blobs
+        if x["path"] in ("tools/probe_out.txt", "tools/extract_exe_icon.py")]
+print(f"调试残留: {junk or '无'}")
 
 root = r"E:\PCBoost"
 checks = [

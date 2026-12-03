@@ -40,6 +40,7 @@ from ui.page_home import HomePage
 from ui.page_process import ProcessPage
 from ui.page_services import ServicesPage
 from ui.page_startup import StartupPage
+from ui.mini_window import MiniWindow
 from ui.widgets import app_logo, icon
 
 NAV = [
@@ -146,13 +147,16 @@ class TitleBar(QWidget):
         self.tip.setStyleSheet(f"color:{T.TEXT3};font-size:11px;padding-right:12px;")
         lay.addWidget(self.tip)
 
-        for text, slot, name in (("—", self._min, "winBtn"),
-                                 ("□", self._max, "winBtn"),
-                                 ("×", self._close, "winClose")):
+        for text, slot, name, tip in (
+                ("◱", self._win.toggle_float, "winBtn", "缩小成温度浮窗"),
+                ("—", self._min, "winBtn", "最小化"),
+                ("□", self._max, "winBtn", "最大化"),
+                ("×", self._close, "winClose", "隐藏到托盘")):
             b = QPushButton(text)
             b.setObjectName(name)
             b.setFixedSize(44, 40)
             b.setCursor(Qt.PointingHandCursor)
+            b.setToolTip(tip)
             b.clicked.connect(slot)
             lay.addWidget(b)
 
@@ -199,6 +203,10 @@ class MainWindow(QWidget):
         self._last = {}
         self._workers = []
         self._scanning = False
+        # 浮窗只负责显示，采样仍由主窗口的 Sampler 统一提供
+        self.mini = MiniWindow(self)
+        self.mini.restore.connect(self._restore)
+        self.mini.quit_requested.connect(self._quit)
         self._build()
 
         self.sampler = Sampler(self)
@@ -277,9 +285,13 @@ class MainWindow(QWidget):
         menu = QMenu()
         act_show = QAction("显示主界面", self)
         act_show.triggered.connect(self._restore)
+        self.act_float = QAction("温度浮窗", self)
+        self.act_float.setCheckable(True)
+        self.act_float.triggered.connect(self.toggle_float)
         act_quit = QAction("退出", self)
         act_quit.triggered.connect(self._quit)
         menu.addAction(act_show)
+        menu.addAction(self.act_float)
         menu.addSeparator()
         menu.addAction(act_quit)
         self.tray.setContextMenu(menu)
@@ -287,10 +299,50 @@ class MainWindow(QWidget):
             lambda r: self._restore() if r == QSystemTrayIcon.DoubleClick else None)
         self.tray.show()
 
+    # ---------- 温度浮窗 ----------
+    def toggle_float(self, checked=None):
+        """checked=None 表示反转；托盘菜单会传入目标状态"""
+        show = (not self.mini.isVisible()) if checked is None else bool(checked)
+        if show == self.mini.isVisible():
+            self._sync_tray_action()
+            return
+        if show:
+            if self._last:
+                self.mini.set_data(self._last)
+            self.mini.show()
+            self.mini.raise_()
+            self.mini.activateWindow()
+            self.hide()
+        else:
+            self._restore()
+        self._sync_sampler()
+        self._sync_tray_action()
+
+    def _restore_from_float(self):
+        self._restore()
+
+    def _sync_tray_action(self):
+        if hasattr(self, "act_float"):
+            self.act_float.setChecked(self.mini.isVisible())
+
+    def _sync_sampler(self):
+        """采样频率只由主窗口可见性 + 浮窗状态决定，避免各处互相覆盖"""
+        if not hasattr(self, "sampler"):
+            return
+        floating = self.mini.isVisible()
+        self.sampler.set_float_mode(floating)
+        self.sampler.set_active(self.isVisible() and not self.isMinimized())
+        self.sampler.set_need_sensors(floating or self.stack.currentIndex() <= 1)
+
     def _restore(self):
+        if self.mini.isVisible():
+            self.mini.hide()
+            self.mini.save_position()
+            self._sync_tray_action()
         self.showNormal()
         self.raise_()
         self.activateWindow()
+        self._sync_sampler()
 
     def _quit(self):
         try:
@@ -298,10 +350,17 @@ class MainWindow(QWidget):
             self.sampler.wait(1500)
         except Exception:
             pass
+        if self.mini.isVisible():
+            self.mini.hide()
+            self.mini.save_position()
         self.tray.hide()
         QApplication.quit()
 
     def hide_to_tray(self):
+        if self.mini.isVisible():
+            self.mini.hide()
+            self.mini.save_position()
+            self._sync_tray_action()
         self.hide()
         self.tray.showMessage("PCBoost", "已最小化到托盘，双击图标可恢复",
                               QSystemTrayIcon.Information, 2500)
@@ -311,18 +370,16 @@ class MainWindow(QWidget):
 
     def showEvent(self, e):
         super().showEvent(e)
-        if hasattr(self, "sampler"):
-            self.sampler.set_active(not self.isMinimized())
+        self._sync_sampler()
 
     def hideEvent(self, e):
         super().hideEvent(e)
-        if hasattr(self, "sampler"):
-            self.sampler.set_active(False)
+        self._sync_sampler()
 
     def changeEvent(self, e):
         super().changeEvent(e)
-        if e.type() == QEvent.WindowStateChange and hasattr(self, "sampler"):
-            self.sampler.set_active(self.isVisible() and not self.isMinimized())
+        if e.type() == QEvent.WindowStateChange:
+            self._sync_sampler()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -333,8 +390,7 @@ class MainWindow(QWidget):
         self.stack.setCurrentIndex(idx)
         self.sidebar.set_active(idx)
         # 只有硬件监控页和首页会显示温度/硬盘，其余页面不必付传感器的开销
-        if hasattr(self, "sampler"):
-            self.sampler.set_need_sensors(idx <= 1)
+        self._sync_sampler()
         page = self.pages[idx]
         if self._last and hasattr(page, "on_sample"):
             page.on_sample(self._last)
@@ -345,6 +401,8 @@ class MainWindow(QWidget):
         page = self.stack.currentWidget()
         if hasattr(page, "on_sample"):
             page.on_sample(data)
+        if self.mini.isVisible():
+            self.mini.set_data(data)
 
     def _on_sensor_ready(self, ok, err):
         if not ok and err:

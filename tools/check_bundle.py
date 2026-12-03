@@ -40,7 +40,7 @@ MUST = [
     "core.monitor", "core.sensors", "core.nvml", "core.cleaner",
     "core.startupmgr", "core.svcmgr", "core.util", "core.tasks",
     "ui.page_hardware", "ui.page_home", "ui.page_process",
-    "ui.page_startup", "ui.page_services", "ui.widgets",
+    "ui.page_startup", "ui.page_services", "ui.widgets", "ui.mini_window",
     "psutil", "clr", "clr_loader", "pythonnet",
 ]
 bad = []
