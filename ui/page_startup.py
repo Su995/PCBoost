@@ -133,7 +133,7 @@ class StartupPage(QWidget):
             cel = QHBoxLayout(cell)
             cel.setContentsMargins(0, 0, 8, 0)
             cel.addStretch(1)
-            cel.addWidget(sw)
+            cel.addWidget(sw, 0, Qt.AlignVCenter)
             cel.addStretch(1)
             self.table.setCellWidget(r, 3, cell)
 
