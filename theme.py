@@ -53,19 +53,28 @@ QLabel#navItemActive {{
 QWidget#titlebar {{
     background: {BG};
 }}
-QPushButton#winBtn {{
+QPushButton#winBtn, QPushButton#winClose {{
     background: transparent;
     border: none;
     color: {TEXT2};
-    font-size: 15px;
+    font-size: 14px;
+    font-weight: 600;
     font-family: "Segoe UI Symbol", sans-serif;
 }}
 QPushButton#winBtn:hover {{
     background: #2a2a30;
     color: {TEXT};
 }}
+QPushButton#winBtn:pressed {{
+    background: #35353d;
+    color: {TEXT};
+}}
 QPushButton#winClose:hover {{
     background: {RED};
+    color: #ffffff;
+}}
+QPushButton#winClose:pressed {{
+    background: #c73b40;
     color: #ffffff;
 }}
 

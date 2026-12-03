@@ -151,7 +151,7 @@ class TitleBar(QWidget):
                 ("◱", self._win.toggle_float, "winBtn", "缩小成温度浮窗"),
                 ("—", self._min, "winBtn", "最小化"),
                 ("□", self._max, "winBtn", "最大化"),
-                ("×", self._close, "winClose", "隐藏到托盘")):
+                ("✕", self._close, "winClose", "隐藏到托盘")):
             b = QPushButton(text)
             b.setObjectName(name)
             b.setFixedSize(44, 40)

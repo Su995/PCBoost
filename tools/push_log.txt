@@ -1,44 +1,10 @@
-﻿浠撳簱宸插瓨鍦細https://github.com/Su995/PCBoost  (private=False)
-寰呬笂浼?91 涓枃浠讹紝14.5 MB
-
-  [ 1/91] .gitignore  (0 KB)
-  [ 2/91] README.md  (7 KB)
-  [ 3/91] assets/icon.ico  (130 KB)
-  [ 4/91] assets/icon_1024.png  (829 KB)
-  [ 5/91] assets/icon_src.jpg  (201 KB)
-  [ 6/91] assets/logo.png  (84 KB)
-  [ 7/91] build.py  (3 KB)
-  [ 8/91] core/__init__.py  (0 KB)
-  [ 9/91] core/cleaner.py  (6 KB)
-  [10/91] core/monitor.py  (11 KB)
-  [11/91] core/nvml.py  (3 KB)
-  [12/91] core/sensors.py  (12 KB)
-  [13/91] core/startupmgr.py  (8 KB)
-  [14/91] core/svcmgr.py  (3 KB)
-  [15/91] core/tasks.py  (1 KB)
-  [16/91] core/util.py  (3 KB)
-  [17/91] docs/index.html  (750 KB)
-  [18/91] installer.iss  (2 KB)
-  [19/91] main.py  (20 KB)
-  [20/91] site/index.html  (750 KB)
-  [21/91] theme.py  (5 KB)
-  [22/91] tools/__init__.py  (0 KB)
-  [23/91] tools/audit.py  (4 KB)
-  [24/91] tools/bench.py  (2 KB)
-  [25/91] tools/bench2.py  (1 KB)
-  [26/91] tools/bench3.py  (1 KB)
-  [27/91] tools/bench4.py  (1 KB)
-  [28/91] tools/bench5.py  (2 KB)
-  [29/91] tools/build_site.py  (37 KB)
-  [30/91] tools/check_bundle.py  (3 KB)
-  [31/91] tools/check_disks.py  (1 KB)
-  [32/91] tools/check_sensors.py  (1 KB)
-  [33/91] tools/create_release.py  (3 KB)
-  [34/91] tools/live_test.py  (3 KB)
-  [35/91] tools/make_icon.py  (5 KB)
-  [36/91] tools/preview_icon.py  (2 KB)
-  [37/91] tools/probe_nvml.py  (2 KB)
-  [38/91] tools/probe_sensors.py  (1 KB)
-  [39/91] tools/publish_site.py  (5 KB)
-  [40/91] tools/push_fix.py  (2 KB)
-  [41/91] tools/push_github.py  (6 KB)
+﻿python : SyntaxError: Non-UTF-8 code starting with '\x90' in file C:\Users\1971
+8\AppData\Local\Programs\Python\Python312\python.exe on line 1, but no encoding
+ declared; see https://peps.python.org/pep-0263/ for details
+所在位置 行:513 字符: 511
++ ... KEN = $good; python -u "E:\PCBoost\tools\push_github.py" *>&1 | Out-F ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (SyntaxError: No...63/ for details 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
