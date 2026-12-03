@@ -40,7 +40,11 @@ Name: "{group}\卸载 {#AppNameCN}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppNameCN}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "立即启动 {#AppNameCN}"; Flags: nowait postinstall skipifsilent
+; 必须带 shellexec：新版 Inno Setup 默认用原始用户的非提权令牌 CreateProcess，
+; 而 PCBoost.exe 内嵌了 requireAdministrator 清单，直接 CreateProcess 会报
+; ERROR_ELEVATION_REQUIRED (740)。走 ShellExecuteEx 会尊重 exe 自己的清单，
+; 由系统弹 UAC 提权，不会失败。
+Filename: "{app}\{#AppExe}"; Description: "立即启动 {#AppNameCN}"; Flags: shellexec nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
