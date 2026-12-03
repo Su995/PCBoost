@@ -70,6 +70,21 @@ class ProcessPage(QWidget):
         hl.addWidget(self.btn)
         root.addWidget(hero)
 
+        # 当前占用最高的进程：固定三行，只改文字，不重建控件
+        top_card = card()
+        tcl = QVBoxLayout(top_card)
+        tcl.setContentsMargins(14, 8, 14, 8)
+        tcl.setSpacing(2)
+        tcl.addWidget(label("当前占用最高", "cardTitle"))
+        self.top_rows = []
+        for _ in range(3):
+            r = QLabel("—")
+            r.setStyleSheet(f"color:{T.TEXT2};font-size:11px;")
+            tcl.addWidget(r)
+            self.top_rows.append(r)
+        top_card.setFixedHeight(104)
+        root.addWidget(top_card, 0)
+
         # 图表
         chart_card = card()
         cl = QVBoxLayout(chart_card)
@@ -129,7 +144,7 @@ class ProcessPage(QWidget):
             self.table.horizontalHeaderItem(c).setTextAlignment(
                 Qt.AlignRight | Qt.AlignVCenter)
         ll.addWidget(self.table, 1)
-        log_card.setFixedHeight(250)
+        log_card.setFixedHeight(210)
         root.addWidget(log_card, 0)
 
     def on_sample(self, d):
@@ -150,7 +165,18 @@ class ProcessPage(QWidget):
         self.lg_s.set(f"系统流畅度：{s}%")
         self.lg_c.set(f"CPU 利用率：{c:.0f}%")
         self.lg_m.set(f"内存使用率：{m:.0f}%")
+        self._fill_top(d.get("procs") or [])
         self._fill_log(d.get("log") or [])
+
+    def _fill_top(self, procs):
+        # procs 已由采样线程按占用排序；只更新三个 QLabel 的文本
+        for i, row in enumerate(self.top_rows):
+            if i < len(procs):
+                p = procs[i]
+                name = (p.get("name") or "?")[:24]
+                row.setText(f"{i + 1}. {name}    {p.get('cpu', 0):.1f}%")
+            else:
+                row.setText(f"{i + 1}. —")
 
     def _fill_log(self, logs):
         sig = tuple((x.get("time"), x.get("name"), x.get("action")) for x in logs)

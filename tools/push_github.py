@@ -30,7 +30,8 @@ DESC = ("本机自用的 Windows 性能监控与优化工具：PySide6 + LibreHa
 SKIP_DIRS = {"dist", "build", "__pycache__", "data", ".git", "shots", ".venv"}
 SKIP_EXT = {".log", ".pyc", ".pyo"}
 SKIP_NAMES = {"probe.txt", "crash.log", "Thumbs.db", "desktop.ini",
-              "push_log.txt", "site_log.txt", "release_log.txt", "bundle_check.txt"}
+              "push_log.txt", "site_log.txt", "release_log.txt", "bundle_check.txt",
+              "mem_short.txt"}
 
 TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 if not TOKEN:

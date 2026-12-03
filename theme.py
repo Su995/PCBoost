@@ -35,7 +35,7 @@ QWidget {{
 /* ---------- 侧边栏 ---------- */
 QWidget#sidebar {{
     background: {SIDEBAR};
-    border-right: 1px solid #1c1c20;
+    border-right: 1px solid {BORDER};
 }}
 QLabel#navItem {{
     color: {TEXT2};

@@ -122,6 +122,7 @@ python tools/selftest_float.py   # 浮窗自检：显隐、数据转发、采样
 python tools/audit.py            # 功能审计：清理过滤、回收站、启动项、服务、传感器
 python tools/bench5.py           # 性能实测，三种场景的每秒占用
 python tools/live_test.py 60     # 真实跑 60 秒，从外部测 CPU / 内存 / 线程
+python tools/longrun_mem.py 600  # 停在进程页跑 10 分钟，观察内存是否增长
 python tools/check_bundle.py     # 检查 exe 里该有的模块和资源是否齐全
 python tools/thread_base.py      # 线程基线，区分框架自带和本程序新增
 ```

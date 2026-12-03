@@ -2,7 +2,7 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLabel,
-                               QMessageBox, QPushButton, QTableWidget,
+                               QMessageBox, QPushButton, QSizePolicy, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 import theme as T
@@ -42,15 +42,20 @@ class StartupPage(QWidget):
         hl.addWidget(txt)
         hl.addStretch(1)
 
-        self.opt_btn = QPushButton("一键禁用建议项")
+        self.opt_btn = QPushButton("禁用建议项")
         self.opt_btn.setObjectName("primary")
         self.opt_btn.setCursor(Qt.PointingHandCursor)
+        self.opt_btn.setToolTip("把标记为「建议禁用」的启动项改成手动启动，不会删除")
+        self.opt_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.opt_btn.setMinimumWidth(112)
         self.opt_btn.clicked.connect(self.disable_recommended)
         hl.addWidget(self.opt_btn)
 
         refresh = QPushButton("刷新")
         refresh.setObjectName("ghost")
         refresh.setCursor(Qt.PointingHandCursor)
+        refresh.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        refresh.setMinimumWidth(64)
         refresh.clicked.connect(self.refresh)
         hl.addWidget(refresh)
         root.addWidget(hero)
@@ -73,9 +78,10 @@ class StartupPage(QWidget):
         hh.setSectionResizeMode(0, QHeaderView.Stretch)
         for i in (1, 2, 3):
             hh.setSectionResizeMode(i, QHeaderView.Fixed)
-        self.table.setColumnWidth(1, 120)
-        self.table.setColumnWidth(2, 120)
-        self.table.setColumnWidth(3, 90)
+        hh.setStretchLastSection(False)
+        self.table.setColumnWidth(1, 112)
+        self.table.setColumnWidth(2, 112)
+        self.table.setColumnWidth(3, 104)
         bl.addWidget(self.table, 1)
         root.addWidget(body, 1)
 
@@ -123,7 +129,13 @@ class StartupPage(QWidget):
 
             sw = Switch(it["enabled"])
             sw.toggled.connect(lambda v, item=it: self._toggle(item, v))
-            self.table.setCellWidget(r, 3, sw)
+            cell = QWidget()
+            cel = QHBoxLayout(cell)
+            cel.setContentsMargins(0, 0, 8, 0)
+            cel.addStretch(1)
+            cel.addWidget(sw)
+            cel.addStretch(1)
+            self.table.setCellWidget(r, 3, cell)
 
     def _toggle(self, item, enabled):
         ok, msg = startupmgr.set_enabled(item, enabled)

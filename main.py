@@ -63,6 +63,7 @@ class NavItem(QWidget):
         self._active = False
         self.setFixedHeight(64)
         self.setCursor(Qt.PointingHandCursor)
+        self.setAttribute(Qt.WA_StyledBackground, True)
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 10, 0, 8)
@@ -83,10 +84,19 @@ class NavItem(QWidget):
         self.ico.setPixmap(icon(self._kind, color, 20))
         self.txt.setObjectName("navItemActive" if on else "navItem")
         self.txt.setStyleSheet(
-            f"color:{T.BLUE_L if on else T.TEXT2};font-size:12px;"
-            f"border-left:2px solid {T.ACCENT if on else 'transparent'};"
-            f"background:{'#16161a' if on else 'transparent'};")
-        self.setStyleSheet(f"background:{'#16161a' if on else 'transparent'};")
+            f"color:{T.BLUE_L if on else T.TEXT2};font-size:12px;")
+        # 左侧竖条放在整项上，活动状态一眼可见
+        self.setStyleSheet(
+            f"background:{'#1b1e24' if on else 'transparent'};"
+            f"border-left:3px solid {T.ACCENT if on else 'transparent'};")
+
+    def enterEvent(self, _):
+        if not self._active:
+            self.setStyleSheet("background:#16161a;border-left:3px solid transparent;")
+
+    def leaveEvent(self, _):
+        if not self._active:
+            self.setStyleSheet("background:transparent;border-left:3px solid transparent;")
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
@@ -121,6 +131,13 @@ class Sidebar(QWidget):
             lay.addWidget(it)
             self.items.append(it)
         lay.addStretch(1)
+
+        ver = QLabel("v1.0.0 · 本地运行")
+        ver.setAlignment(Qt.AlignCenter)
+        ver.setStyleSheet(
+            f"color:{T.TEXT3};font-size:10px;"
+            f"border-top:1px solid {T.BORDER};padding-top:10px;")
+        lay.addWidget(ver)
 
         self.set_active(0)
 
