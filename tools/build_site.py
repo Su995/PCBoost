@@ -521,7 +521,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:12px;color:var(
       <details><summary>只想看温度，能缩成小窗吗？</summary><p>可以。点标题栏的 ◱ 或托盘菜单勾选「温度浮窗」，主界面会收起，只留一个置顶小窗显示 CPU / 显卡温度和当前负载。小窗可以拖动，位置会记住；双击或点 × 还原主界面，右键菜单可取消置顶或退出。浮窗模式下仍每秒刷新温度，但不扫描进程，占用和停留在硬件监控页差不多。</p></details>
       <details><summary>会不会把个人文件删掉？</summary><p>不会。清理范围写死在代码里：用户和系统临时目录、Windows 更新缓存、回收站、浏览器缓存、缩略图缓存、崩溃转储。缩略图缓存还按 <code>thumbcache_</code> / <code>iconcache_</code> 前缀过滤，不会删掉整个 Explorer 目录。清理前可以先扫描看清单。</p></details>
       <details><summary>为什么要管理员权限？</summary><p>读取硬件传感器需要访问 MSR / SuperIO，修改服务启动类型也需要系统权限。安装包已带 UAC 清单，绿色版请右键"以管理员身份运行"。</p></details>
-      <details><summary>程序本身占多少资源？</summary><p>实测平均 3.8% 单核（整机约 0.19%），常驻内存 222 MB，稳态 23 个线程。其中只有 1 个采样线程是程序自己创建的，其余来自 Qt 和 .NET 运行时。连续运行一小时内存漂移小于 1 MB。</p></details>
+      <details><summary>程序本身占多少资源？</summary><p>实测平均 3.8% 单核（整机约 0.19%），常驻内存约 200 MB，稳态 23 个线程。其中只有 1 个采样线程是程序自己创建的，其余来自 Qt 和 .NET 运行时。进程页连续跑 7~10 分钟的观察：内存在第 1 分钟随运行时预热升到约 208 MB，之后基本持平，GC 后回落到约 198 MB；曲线、日志、历史缓冲都封顶，没有持续增长。</p></details>
       <details><summary>支持 AMD 显卡和 AMD CPU 吗？</summary><p>支持。显卡分两条路径：检测到 NVIDIA 时走 NVML 直连（0.17 ms），否则自动退回 LibreHardwareMonitor 读 AMD / Intel 显卡，每 2 秒一次，开销仍然很低。CPU 靠 LHM + PawnIO 驱动，Intel / AMD 都支持。NVIDIA + Intel 平台做过完整实测，AMD 平台是代码层面支持，未做实机验证。</p></details>
       <details><summary>能在 Linux 或 macOS 上用吗？</summary><p>不能。开机启动项依赖 Windows 注册表和启动文件夹，服务管理调 <code>sc.exe</code>，清理逻辑用 Windows 路径和 <code>SHEmptyRecycleBinW</code>，打包也是 Windows exe。没有跨平台计划。Win7 / 8 和 32 位系统同样不支持。</p></details>
       <details><summary>源码在哪里？</summary><p><a href="https://github.com/Su995/PCBoost" target="_blank" rel="noopener" style="color:var(--blue)">github.com/Su995/PCBoost</a>，公开仓库。打包脚本、自检工具、图标生成脚本都在里面。</p></details>
