@@ -29,7 +29,8 @@ DESC = ("本机自用的 Windows 性能监控与优化工具：PySide6 + LibreHa
 # 与 .gitignore 对应，避免把打包产物和缓存推上去
 SKIP_DIRS = {"dist", "build", "__pycache__", "data", ".git", "shots", ".venv"}
 SKIP_EXT = {".log", ".pyc", ".pyo"}
-SKIP_NAMES = {"probe.txt", "crash.log", "Thumbs.db", "desktop.ini"}
+SKIP_NAMES = {"probe.txt", "crash.log", "Thumbs.db", "desktop.ini",
+              "push_log.txt", "site_log.txt", "release_log.txt", "bundle_check.txt"}
 
 TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 if not TOKEN:
