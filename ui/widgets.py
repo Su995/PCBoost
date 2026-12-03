@@ -1,12 +1,70 @@
 """自绘控件：环形仪表、开关、实时曲线、矢量图标"""
 import math
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QPointF, QRectF, QTimer, Qt, Signal
 from PySide6.QtGui import (QBrush, QColor, QFont, QLinearGradient, QPainter,
                            QPainterPath, QPen, QPixmap, QPolygonF)
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
 
 from theme import ACCENT, BORDER, CARD, GREEN, ORANGE, RED, TEXT, TEXT2, TEXT3
+
+
+# ============================ 忙碌按钮 ============================
+class BusyButton(QPushButton):
+    """点击后显示旋转进度圈并禁用，任务结束调用 set_busy(False) 复原
+
+    只在按钮内部画一个小圆弧，不额外开窗口、不影响布局；
+    60ms 一帧，CPU 开销可以忽略。
+    """
+
+    def __init__(self, text="", parent=None, spin_color="#ffffff"):
+        super().__init__(text, parent)
+        self._busy = False
+        self._angle = 0
+        self._text = text
+        self._spin = QColor(spin_color)
+        self._timer = QTimer(self)
+        self._timer.setInterval(60)
+        self._timer.timeout.connect(self._tick)
+
+    def set_busy(self, on, text=None):
+        on = bool(on)
+        if on == self._busy:
+            return
+        self._busy = on
+        self.setEnabled(not on)
+        if on:
+            self._text = text or self.text()
+            self.setText(text or "处理中…")
+            self._angle = 0
+            self._timer.start()
+        else:
+            self._timer.stop()
+            self.setText(self._text)
+        self.update()
+
+    def is_busy(self):
+        return self._busy
+
+    def _tick(self):
+        self._angle = (self._angle + 36) % 360
+        self.update()
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if not self._busy:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        d = 13
+        r = QRectF(10, (self.height() - d) / 2, d, d)
+        pen = QPen(self._spin, 2, Qt.SolidLine)
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        p.drawArc(r, self._angle * 16, 110 * 16)
+        p.end()
 
 
 # ============================ 环形仪表 ============================

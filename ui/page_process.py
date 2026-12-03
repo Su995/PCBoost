@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLab
                                QVBoxLayout, QWidget)
 
 import theme as T
-from ui.widgets import LineChart, card, hbox, icon_label, label, pill
+from ui.widgets import BusyButton, LineChart, card, hbox, icon_label, label, pill
 
 
 class Legend(QWidget):
@@ -60,7 +60,7 @@ class ProcessPage(QWidget):
         tl.addWidget(self.sub)
         hl.addWidget(txt)
         hl.addStretch(1)
-        self.btn = QPushButton("整理空闲进程")
+        self.btn = BusyButton("整理空闲进程")
         self.btn.setObjectName("primary")
         self.btn.setCursor(Qt.PointingHandCursor)
         self.btn.setToolTip("把长时间空闲进程的工作集换出到页面文件。\n"
@@ -167,6 +167,9 @@ class ProcessPage(QWidget):
         self.lg_m.set(f"内存使用率：{m:.0f}%")
         self._fill_top(d.get("procs") or [])
         self._fill_log(d.get("log") or [])
+
+    def set_busy(self, on):
+        self.btn.set_busy(on, "整理中…" if on else None)
 
     def _fill_top(self, procs):
         # procs 已由采样线程按占用排序；只更新三个 QLabel 的文本

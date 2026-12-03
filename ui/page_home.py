@@ -7,8 +7,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLab
 
 import theme as T
 from core.tasks import Worker
-from ui.widgets import (Bar, Gauge, card, hbox, icon_label, label, temp_color,
-                        vbox)
+from ui.widgets import (Bar, BusyButton, Gauge, card, hbox, icon_label, label,
+                        temp_color, vbox)
 
 PROC_ROWS = 9           # 首页进程表固定行数，避免每次刷新重建控件
 
@@ -68,7 +68,7 @@ class HomePage(QWidget):
         hl.addWidget(txt)
         hl.addStretch(1)
 
-        self.opt_btn = QPushButton("立即优化")
+        self.opt_btn = BusyButton("立即优化")
         self.opt_btn.setObjectName("primary")
         self.opt_btn.setCursor(Qt.PointingHandCursor)
         self.opt_btn.clicked.connect(self.request_clean.emit)
@@ -221,7 +221,7 @@ class HomePage(QWidget):
         mb.addSpacing(26)
         mb.addLayout(u2)
         mb.addStretch(1)
-        self.mem_btn = QPushButton("一键优化")
+        self.mem_btn = BusyButton("一键优化", spin_color=T.BLUE_L)
         self.mem_btn.setObjectName("ghost")
         self.mem_btn.setCursor(Qt.PointingHandCursor)
         self.mem_btn.setToolTip("把长时间空闲进程的工作集换出到页面文件。\n"
@@ -311,6 +311,12 @@ class HomePage(QWidget):
     def set_scanning(self, on):
         self.junk_hint.setText("扫描中…" if on else "可清理")
         self.clean_btn.setEnabled(not on)
+
+    def set_optimizing(self, on):
+        self.opt_btn.set_busy(on, "清理中…" if on else None)
+
+    def set_mem_busy(self, on):
+        self.mem_btn.set_busy(on, "整理中…" if on else None)
 
     def on_sample(self, d):
         cpu = d.get("cpu") or 0

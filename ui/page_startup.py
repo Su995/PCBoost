@@ -1,5 +1,5 @@
 """开机启动页"""
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLabel,
                                QMessageBox, QPushButton, QSizePolicy, QTableWidget,
@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLab
 import theme as T
 from core import startupmgr
 from core.tasks import Worker
-from ui.widgets import Switch, card, hbox, icon_label, label
+from ui.widgets import BusyButton, Switch, card, hbox, icon_label, label
 
 
 class StartupPage(QWidget):
@@ -42,7 +42,7 @@ class StartupPage(QWidget):
         hl.addWidget(txt)
         hl.addStretch(1)
 
-        self.opt_btn = QPushButton("禁用建议项")
+        self.opt_btn = BusyButton("禁用建议项")
         self.opt_btn.setObjectName("primary")
         self.opt_btn.setCursor(Qt.PointingHandCursor)
         self.opt_btn.setToolTip("把标记为「建议禁用」的启动项改成手动启动，不会删除")
@@ -151,6 +151,11 @@ class StartupPage(QWidget):
         if not targets:
             self.toast.emit("没有需要禁用的启动项")
             return
+        self.opt_btn.set_busy(True, "优化中…")
+        # 先让按钮画出一帧进度圈，再做同步的注册表写入
+        QTimer.singleShot(0, lambda: self._apply_disable(targets))
+
+    def _apply_disable(self, targets):
         done = 0
         for it in targets:
             ok, _ = startupmgr.set_enabled(it, False)
@@ -158,3 +163,4 @@ class StartupPage(QWidget):
                 done += 1
         self.toast.emit(f"已禁用 {done} 项开机启动")
         self.refresh()
+        QTimer.singleShot(450, lambda: self.opt_btn.set_busy(False))

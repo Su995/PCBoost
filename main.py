@@ -457,9 +457,12 @@ class MainWindow(QWidget):
             return
         self._scanning = True
         self.p_home.set_scanning(True)
+        if not silent:
+            self.p_home.set_optimizing(True)
         self.toast("正在扫描系统垃圾…")
         self._spawn(cleaner.scan, lambda items: self._on_scanned(items, silent),
-                    lambda e: (self._end_scan(), self.toast(f"扫描失败：{e}")))
+                    lambda e: (self._end_scan(), self.p_home.set_optimizing(False),
+                               self.toast(f"扫描失败：{e}")))
 
     def _end_scan(self):
         self._scanning = False
@@ -489,9 +492,13 @@ class MainWindow(QWidget):
             return
 
         self.toast("正在清理…")
-        self._spawn(lambda: cleaner.clean(items), self._on_cleaned)
+        self.p_home.set_optimizing(True)
+        self._spawn(lambda: cleaner.clean(items), self._on_cleaned,
+                    lambda e: (self.p_home.set_optimizing(False),
+                               self.toast(f"清理失败：{e}")))
 
     def _on_cleaned(self, result):
+        self.p_home.set_optimizing(False)
         freed, failed = result
         msg = f"已释放 {fmt_bytes(freed)}"
         if failed:
@@ -501,9 +508,20 @@ class MainWindow(QWidget):
 
     def trim_memory(self):
         self.toast("正在整理内存…")
-        self._spawn(cleaner.trim_working_sets,
-                    lambda r: self.toast(
-                        f"已整理 {r[0]} 个空闲进程，工作集减少 {fmt_bytes(r[1])}"))
+        self.p_home.set_mem_busy(True)
+        self.p_proc.set_busy(True)
+
+        def done(r):
+            self.p_home.set_mem_busy(False)
+            self.p_proc.set_busy(False)
+            self.toast(f"已整理 {r[0]} 个空闲进程，工作集减少 {fmt_bytes(r[1])}")
+
+        def fail(e):
+            self.p_home.set_mem_busy(False)
+            self.p_proc.set_busy(False)
+            self.toast(f"整理失败：{e}")
+
+        self._spawn(cleaner.trim_working_sets, done, fail)
 
     def kill_process(self, pid, name):
         try:
