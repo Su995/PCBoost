@@ -8,6 +8,23 @@
 用 Python 3.12 + PySide6 写成，传感器走 LibreHardwareMonitor + NVML 直连，
 打包成单文件 exe 和安装包。
 
+## 适配范围
+
+| 项目 | 支持 |
+|---|---|
+| 操作系统 | **仅 Windows 10 / 11 x64**，需要管理员权限 |
+| CPU | Intel / AMD 全系列（LHM + PawnIO 驱动） |
+| NVIDIA 显卡 | GeForce / RTX / Quadro，NVML 直连快路径（0.17 ms） |
+| AMD / Intel 显卡 | Radeon、核显，自动退回 LHM 读取（每 2 秒一次） |
+| 硬盘 | NVMe / SATA SSD / 机械盘 |
+| 主板 | 主流 SuperIO 芯片（主板温度、机箱风扇） |
+
+**不支持**：Linux、macOS、Win7/8、32 位系统。虚拟机可运行但传感器通常读不到。
+
+Intel + NVIDIA 平台做过完整实测；AMD 平台是代码层面支持（LHM 本身兼容），
+未做实机验证，个别型号若字段显示 `--`，跑 `python tools/check_sensors.py`
+把输出给我补映射即可。双显卡目前只读 NVML 枚举到的第 0 块。
+
 ## 五个页面
 
 | 页面 | 内容 |
