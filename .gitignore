@@ -1,0 +1,31 @@
+# ---- 打包产物（体积大，可重新生成）----
+dist/
+build/
+*.spec
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- 运行时数据 ----
+data/
+probe.txt
+crash.log
+*.log
+
+# ---- 自检截图 ----
+tools/shots/
+
+# ---- 调试残留 ----
+tools/probe_out.txt
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
